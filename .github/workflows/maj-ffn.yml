@@ -1,1 +1,28 @@
+name: Mise à jour depuis la FFN
 
+on:
+  workflow_dispatch:       # à la main (Run workflow) ; le bouton du site passe par le site natation-suivi
+
+permissions:
+  contents: write
+
+concurrency: maj-ffn-usbl
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.32.3 beautifulsoup4==4.12.3
+      - run: python scripts/maj_ffn.py
+      - name: Enregistrer
+        run: |
+          echo "const DERNIERE_MAJ = \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\";" > maj.js
+          git config user.name "maj-ffn"
+          git config user.email "maj-ffn@users.noreply.github.com"
+          git add nageurs-ffn.js donnees-ffn.js competitions-ffn.js maj.js
+          git diff --cached --quiet || git commit -m "Mise à jour automatique des courses FFN"
+          git push
