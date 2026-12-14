@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Suivi des nageurs · USB Longwy Natation</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bassin: #0E4A6B;
+  --bassin-2: #13628C;
+  --carrelage: #E3F4F7;
+  --fond: #F7FCFD;
+  --surface: #FFFFFF;
+  --encre: #142630;
+  --encre-douce: #4F6672;
+  --ligne: #C9DFE5;
+  --corde: #D62839;
+  --record: #E8A500;
+  --record-fond: #FFF4D6;
+  --tableau: #0B2E40;
+  --tableau-texte: #F3FBFD;
+  --chiffre: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --texte: "Barlow", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bassin: #6CC4E0; --bassin-2: #8FD3E8; --carrelage: #12303D; --fond: #0A1E27;
+    --surface: #102833; --encre: #E6F3F7; --encre-douce: #9DB6C0; --ligne: #24485A;
+    --corde: #FF5A67; --record: #FFC233; --record-fond: #3A2E0E; --tableau: #061820; --tableau-texte: #F3FBFD;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bassin: #6CC4E0; --bassin-2: #8FD3E8; --carrelage: #12303D; --fond: #0A1E27;
+  --surface: #102833; --encre: #E6F3F7; --encre-douce: #9DB6C0; --ligne: #24485A;
+  --corde: #FF5A67; --record: #FFC233; --record-fond: #3A2E0E; --tableau: #061820; --tableau-texte: #F3FBFD;
+  color-scheme: dark;
+}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 64px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: 1.0625rem; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--tableau); }
+.num { font-family: var(--chiffre); font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--corde); outline-offset: 2px; }
+
+/* En-tête */
+.entete { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--tableau); color: var(--tableau-texte); }
+.entete-in { max-width: 1100px; margin: 0 auto; padding: .6rem 1.25rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.entete h1 { font-family: var(--chiffre); font-weight: 600; font-size: 1.25rem; margin: 0; letter-spacing: .01em; }
+.entete nav { display: flex; gap: .25rem 1rem; flex-wrap: wrap; margin-left: auto; font-size: .95rem; }
+.entete nav a { text-decoration: none; opacity: .85; }
+.entete nav a:hover { opacity: 1; text-decoration: underline; }
+.entete select { font: inherit; font-size: .95rem; background: transparent; color: inherit; border: 1px solid #ffffff55; border-radius: 4px; padding: .2rem .4rem; }
+.entete select option { color: #142630; }
+
+/* Ligne d'eau : le motif du site, sous l'en-tête et entre les sections */
+.corde { height: 6px; background: repeating-linear-gradient(90deg, var(--corde) 0 14px, #fff 14px 20px, var(--bassin-2) 20px 34px, #fff 34px 40px); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+section { padding: 2.5rem 0 1rem; }
+h2 { font-family: var(--chiffre); font-weight: 700; font-size: 2rem; line-height: 1.1; margin: 0 0 .35rem; color: var(--bassin); }
+.intro { color: var(--encre-douce); margin: 0 0 1.25rem; max-width: 65ch; }
+
+/* Tableau d'affichage (dernière compétition) */
+.panneau { margin-top: 2rem; background: var(--tableau); color: var(--tableau-texte); border-radius: 10px; overflow: hidden; }
+.panneau-tete { padding: 1.4rem 1.5rem 1rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: end; }
+.nageur-nom { font-family: var(--chiffre); font-size: clamp(2.4rem, 7vw, 4rem); font-weight: 700; line-height: .95; margin: 0; }
+.nageur-nom span { display: block; font-weight: 500; opacity: .75; font-size: .5em; margin-top: .3rem; }
+.panneau-meta { text-align: right; font-size: .95rem; opacity: .85; }
+.panneau-meta strong { display: block; font-family: var(--chiffre); font-size: 1.35rem; font-weight: 600; opacity: 1; }
+.lignes { list-style: none; margin: 0; padding: 0; }
+.lignes li { display: grid; grid-template-columns: 2.2rem 1fr auto auto; gap: .75rem; align-items: baseline; padding: .55rem 1.5rem; border-top: 1px solid #ffffff1c; }
+.lignes li:nth-child(odd) { background: #ffffff08; }
+.lignes .couloir { font-family: var(--chiffre); opacity: .5; }
+.lignes .epreuve { font-family: var(--chiffre); font-size: 1.3rem; font-weight: 500; }
+.lignes .temps { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font-size: 1.9rem; font-weight: 700; color: #FFD45C; letter-spacing: .02em; }
+.lignes .pts { font-size: .9rem; opacity: .7; min-width: 4.5rem; text-align: right; }
+.badge { display: inline-block; font-family: var(--chiffre); font-weight: 700; font-size: .85rem; padding: .05rem .45rem; border-radius: 3px; background: var(--record); color: #1f1500; margin-left: .5rem; vertical-align: middle; }
+.badge.premier { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .7; font-weight: 500; }
+.gain { font-size: .85rem; opacity: .75; margin-left: .35rem; }
+.chiffres { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; padding: 1rem 1.5rem 1.3rem; border-top: 1px solid #ffffff1c; font-size: .95rem; }
+.chiffres b { font-family: var(--chiffre); font-size: 1.6rem; display: block; line-height: 1.1; }
+
+/* Contrôles */
+.controles { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; margin-bottom: 1.25rem; }
+.controles label { display: flex; flex-direction: column; font-size: .85rem; color: var(--encre-douce); gap: .2rem; }
+select, .bascule button { font: inherit; font-size: 1rem; color: var(--encre); background: var(--surface); border: 1px solid var(--ligne); border-radius: 6px; padding: .4rem .6rem; }
+.bascule { display: inline-flex; border: 1px solid var(--ligne); border-radius: 6px; overflow: hidden; }
+.bascule button { border: 0; border-radius: 0; cursor: pointer; padding: .4rem .9rem; }
+.bascule button[aria-pressed="true"] { background: var(--bassin); color: var(--fond); }
+
+/* Records : une colonne par nage, comme les couloirs */
+.records { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border: 1px solid var(--ligne); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.nage { border-left: 1px solid var(--ligne); }
+.nage:first-child { border-left: 0; }
+.nage h3 { margin: 0; padding: .7rem 1rem; font-family: var(--chiffre); font-weight: 600; font-size: 1.3rem; background: var(--carrelage); color: var(--bassin); }
+.rec { padding: .75rem 1rem; border-top: 1px solid var(--ligne); }
+.rec .dist { font-size: .9rem; color: var(--encre-douce); }
+.rec .t { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font-size: 2rem; font-weight: 700; line-height: 1.05; }
+.rec .info { font-size: .85rem; color: var(--encre-douce); }
+.rec.vide .t { color: var(--ligne); }
+.rec.recent { background: var(--record-fond); }
+.rec.recent .t::after { content: "nouveau"; font-family: var(--texte); font-size: .75rem; font-weight: 600; color: var(--encre); background: var(--record); border-radius: 3px; padding: 0 .35rem; margin-left: .45rem; vertical-align: middle; }
+
+/* Graphique */
+.graphe { background: var(--surface); border: 1px solid var(--ligne); border-radius: 10px; padding: 1rem; position: relative; }
+.graphe svg { width: 100%; height: auto; display: block; overflow: visible; }
+.graphe .axe { stroke: var(--ligne); }
+.graphe .etiq { fill: var(--encre-douce); font-family: var(--chiffre); font-size: 13px; }
+.graphe .courbe { fill: none; stroke: var(--bassin-2); stroke-width: 2.5; stroke-linejoin: round; }
+.graphe .pt { fill: var(--surface); stroke: var(--bassin-2); stroke-width: 2; cursor: pointer; }
+.graphe .pt.rp { fill: var(--record); stroke: var(--record); }
+.graphe .pt:hover, .graphe .pt:focus { stroke: var(--corde); stroke-width: 3; outline: none; }
+.bulle { position: absolute; pointer-events: none; background: var(--tableau); color: var(--tableau-texte); padding: .4rem .6rem; border-radius: 6px; font-size: .9rem; white-space: nowrap; transform: translate(-50%, -115%); display: none; }
+.bulle b { font-family: var(--chiffre); font-size: 1.2rem; }
+.legende { font-size: .85rem; color: var(--encre-douce); margin-top: .6rem; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.legende i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -1px; margin-right: .3rem; border: 2px solid var(--bassin-2); }
+.legende i.rp { background: var(--record); border-color: var(--record); }
+
+/* Tableaux */
+.defile { overflow-x: auto; border: 1px solid var(--ligne); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { padding: .5rem .8rem; text-align: left; border-bottom: 1px solid var(--ligne); white-space: nowrap; }
+thead th { background: var(--carrelage); color: var(--bassin); font-family: var(--chiffre); font-weight: 600; font-size: 1.05rem; position: sticky; top: 0; }
+td.t { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 600; }
+td.best { background: var(--record-fond); }
+td .sous { display: block; white-space: normal; font-size: .78rem; color: var(--encre-douce); font-family: var(--texte); font-weight: 400; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* Historique par compétition */
+.compet { border: 1px solid var(--ligne); border-radius: 10px; background: var(--surface); margin-bottom: 1rem; overflow: hidden; }
+.compet-tete { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .7rem 1rem; background: var(--carrelage); }
+.compet-tete b { font-family: var(--chiffre); font-size: 1.25rem; color: var(--bassin); font-weight: 600; }
+.compet-tete span { color: var(--encre-douce); font-size: .9rem; }
+.compet table { table-layout: fixed; min-width: 420px; }
+.compet table td { border-bottom: 1px solid var(--ligne); white-space: normal; }
+.compet table tr:last-child td { border-bottom: 0; }
+.vide-msg { color: var(--encre-douce); padding: 1rem 0; }
+
+
+/* Qualification départementaux */
+.qualif-resume { display: flex; gap: 1.5rem 2.5rem; flex-wrap: wrap; align-items: baseline; margin-bottom: 1rem; }
+.qualif-resume b { font-family: var(--chiffre); font-size: 2.6rem; line-height: 1; color: var(--bassin); }
+.qualif-resume span { color: var(--encre-douce); }
+td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+td.ecart.ok { color: var(--encre-douce); }
+td.ecart.ko { color: var(--corde); font-weight: 600; }
+tr.non-nage td { color: var(--encre-douce); }
+.etat { font-size: .85rem; font-weight: 600; padding: .1rem .5rem; border-radius: 3px; white-space: nowrap; }
+.etat.ok { background: var(--record); color: #1f1500; }
+.etat.ko { border: 1px solid var(--corde); color: var(--corde); }
+.etat.vide { border: 1px solid var(--ligne); color: var(--encre-douce); }
+
+/* Webconfrontation */
+.jauge { height: 14px; border-radius: 7px; background: var(--carrelage); border: 1px solid var(--ligne); overflow: hidden; margin: .4rem 0 1.25rem; max-width: 640px; position: relative; }
+.jauge i { display: block; height: 100%; background: var(--bassin-2); }
+.jauge i.ok { background: var(--record); }
+tfoot td, tfoot th { font-family: var(--chiffre); font-size: 1.2rem; font-weight: 700; border-top: 2px solid var(--encre); border-bottom: 0; }
+/* Comparaison */
+.sous-titre { font-family: var(--chiffre); font-weight: 600; font-size: 1.3rem; margin: 0 0 .6rem; }
+tr.moi td, tr.moi th { background: var(--record-fond); font-weight: 600; }
+tr.cliquable { cursor: pointer; }
+tr.cliquable:hover td, tr.cliquable:hover th { background: var(--carrelage); }
+.rang { font-family: var(--chiffre); font-size: 1.15rem; font-weight: 700; }
+.club { display: block; font-size: .78rem; color: var(--encre-douce); font-weight: 400; }
+td.plus { color: var(--corde); font-family: var(--chiffre); }
+td.moins { color: var(--encre-douce); font-family: var(--chiffre); }
+/* Boutons de mise à jour */
+.maj { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.maj a { display: inline-block; text-decoration: none; font-weight: 600; font-size: .95rem; padding: .55rem 1rem; border-radius: 6px; background: var(--bassin); color: var(--fond); }
+.maj a:hover { background: var(--bassin-2); }
+.maj button { font: inherit; font-weight: 600; font-size: .95rem; padding: .55rem 1rem; border: 0; border-radius: 6px; background: var(--bassin); color: var(--fond); cursor: pointer; }
+.maj button:hover:not(:disabled) { background: var(--bassin-2); }
+.maj button:disabled { opacity: .6; cursor: default; }
+.maj p { flex-basis: 100%; margin: 0; }
+footer { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; color: var(--encre-douce); font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .entete nav { margin-left: 0; width: 100%; }
+  .lignes li { grid-template-columns: 1fr auto; padding: .55rem 1rem; }
+  .lignes .couloir { display: none; }
+  .lignes .pts { grid-column: 1 / -1; text-align: left; margin-top: -.4rem; }
+  .panneau-meta { text-align: left; }
+  h2 { font-size: 1.7rem; }
+}
+
+/* Accueil : nageurs par catégorie */
+.categorie { margin-bottom: 1.6rem; }
+.categorie h3 { font-family: var(--chiffre); font-weight: 600; font-size: 1.35rem; color: var(--bassin); margin: 0 0 .5rem; }
+.categorie h3 small { font-family: var(--texte); font-weight: 400; font-size: .85rem; color: var(--encre-douce); margin-left: .4rem; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; }
+.carte { display: block; text-decoration: none; background: var(--surface); border: 1px solid var(--ligne); border-radius: 8px; padding: .65rem .85rem; }
+.carte:hover { border-color: var(--bassin-2); background: var(--carrelage); }
+.carte b { font-family: var(--chiffre); font-size: 1.25rem; font-weight: 600; display: block; line-height: 1.15; }
+.carte span { font-size: .85rem; color: var(--encre-douce); }
+.carte .ok { color: var(--bassin); font-weight: 600; }
+
+/* Fiche */
+.retour { display: inline-block; margin-top: 1.25rem; font-size: .95rem; }
+.fiche-tete { margin-top: .75rem; background: var(--tableau); color: var(--tableau-texte); border-radius: 10px; padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: end; }
+.fiche-tete .meta { text-align: right; font-size: .95rem; opacity: .85; }
+.fiche-tete .meta strong { display: block; font-family: var(--chiffre); font-size: 1.35rem; font-weight: 600; opacity: 1; }
+.resume { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.resume li { background: var(--carrelage); border-radius: 999px; padding: .15rem .7rem; font-size: .9rem; }
+.resume li b { font-family: var(--chiffre); }
+
+/* Grilles de qualification */
+details.grille { border: 1px solid var(--ligne); border-radius: 10px; background: var(--surface); margin-bottom: 1rem; overflow: hidden; }
+details.grille > summary { cursor: pointer; list-style: none; padding: .8rem 1rem; background: var(--carrelage); display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; }
+details.grille > summary::-webkit-details-marker { display: none; }
+details.grille > summary::before { content: "▸"; color: var(--bassin); }
+details.grille[open] > summary::before { content: "▾"; }
+.g-nom { font-family: var(--chiffre); font-weight: 600; font-size: 1.25rem; color: var(--bassin); }
+.g-detail { font-size: .9rem; color: var(--encre-douce); }
+.g-bilan { margin-left: auto; font-size: .9rem; font-weight: 600; }
+.g-bilan.ferme { color: var(--encre-douce); font-weight: 400; }
+.g-corps { padding: .25rem 0 .75rem; }
+.g-corps .note { font-size: .85rem; color: var(--encre-douce); padding: .5rem 1rem 0; margin: 0; }
+.g-corps table { font-size: .95rem; }
+.g-corps .defile { border: 0; border-radius: 0; }
+tr.qualif td { background: var(--record-fond); }
+td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.etat { font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.etat.oui { color: var(--bassin); }
+.etat.proche { color: #B26A00; }
+.etat.non { color: var(--encre-douce); font-weight: 400; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .etat.proche { color: #FFB347; } }
+.total { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: .75rem 1rem 0; align-items: baseline; }
+.total b { font-family: var(--chiffre); font-size: 1.8rem; }
+.vide-msg { color: var(--encre-douce); padding: .5rem 1rem; margin: 0; }
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="entete-in">
+    <h1><a href="#" style="text-decoration:none">Suivi des nageurs · USB Longwy Natation</a></h1>
+  </div>
+</header>
+<div class="corde" aria-hidden="true"></div>
+<main id="contenu"></main>
+<footer><p id="pied"></p><div id="majBoutons" class="maj"></div></footer>
+
+<script src="donnees.js"></script>
+<script src="nageurs-ffn.js"></script>
+<script src="donnees-ffn.js"></script>
+<script src="competitions-ffn.js" onerror="window.COMPETITIONS_FFN={}"></script>
+<script src="maj.js" onerror="window.DERNIERE_MAJ=null"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const dateCourte = (d) => { const [a, m, j] = d.split("-"); return `${+j} ${MOIS_COURTS[m - 1]} ${a}`; };
+  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const ANNEE = new Date().getFullYear();
+
+  // ------------------------------------------------------------ temps
+  const sec = (t) => {
+    if (!t || t === "-") return null;
+    const p = String(t).replace(",", ".").split(":");
+    return p.length === 2 ? +p[0] * 60 + +p[1] : +p[0];
+  };
+  const fmt = (s) => {
+    if (s == null) return "";
+    const m = Math.floor(s / 60), r = (s - m * 60).toFixed(2);
+    return m ? `${m}:${r.padStart(5, "0")}` : r;
+  };
+  const ORDRE = ["NL", "Dos", "Brasse", "Papillon", "4 Nages"];
+  const triEpreuves = (a, b) => {
+    const [da, ...na] = a.split(" "), [db, ...nb] = b.split(" ");
+    return ORDRE.indexOf(na.join(" ")) - ORDRE.indexOf(nb.join(" ")) || da - db;
+  };
+
+  // ------------------------------------------------------------ données
+  const ajouts = CLUB.ajouts || [], retraits = CLUB.retraits || [];
+  const nageurs = (typeof NAGEURS !== "undefined" ? NAGEURS : [])
+    .filter((n) => !retraits.includes(n.iuf) && (ANNEE - n.naissance <= CLUB.ageMax || ajouts.includes(n.iuf)));
+  const parNageur = {};
+  (typeof PERFORMANCES_FFN !== "undefined" ? PERFORMANCES_FFN : []).forEach((p) => (parNageur[p.iuf] ||= []).push({ ...p, s: sec(p.temps) }));
+  const compets = typeof COMPETITIONS_FFN !== "undefined" ? COMPETITIONS_FFN : {};
+  const categorie = (age) => (age <= 9 ? "U9 et -" : age >= 19 ? "Senior" : "U" + age);
+
+  // Courses d'un nageur qui comptent pour une grille ou un cumul
+  const coursesRetenues = (n, regle) => {
+    const re = regle.competitions ? new RegExp(regle.competitions, "i") : null;
+    return (parNageur[n.iuf] || []).filter((p) =>
+      p.date >= regle.du && p.date <= regle.au && (!re || re.test(compets[p.cpt] || "")));
+  };
+  const meilleure = (liste, epreuve, bassin) => liste
+    .filter((p) => p.epreuve === epreuve && (bassin == null || p.bassin === bassin))
+    .reduce((m, p) => (!m || p.s < m.s ? p : m), null);
+
+  // ------------------------------------------------------------ grilles
+  function evaluerGrille(g, n) {
+    const age = g.anneeAge - n.naissance;
+    if (age < g.ages[0] || age > g.ages[1] || !n.sexe) return null;
+    const cols = g.colonnes[n.sexe];
+    const ic = cols.findIndex((c) => age >= c.min && age <= c.max);
+    if (ic < 0) return null;
+    const courses = coursesRetenues(n, g);
+    const tables = g.bassins === "separes"
+      ? { 50: g.temps50[n.sexe], 25: g.temps25[n.sexe] }
+      : { [g.bassins]: g.temps[n.sexe] };
+    const epreuves = [...new Set(Object.values(tables).flatMap((t) => Object.keys(t)))].sort(triEpreuves);
+    const lignes = [];
+    epreuves.forEach((e) => {
+      const essais = Object.entries(tables).map(([b, t]) => {
+        const lim = sec((t[e] || "").split(" ")[ic]);
+        if (lim == null) return null;
+        const best = meilleure(courses, e, b === "tous" ? null : +b);
+        return { bassin: b, lim, best, ecart: best ? best.s - lim : null };
+      }).filter(Boolean);
+      if (!essais.length) return;
+      // on garde le bassin où le nageur est le plus proche (en %)
+      const avec = essais.filter((x) => x.best);
+      const ret = avec.length ? avec.reduce((m, x) => (x.ecart / x.lim < m.ecart / m.lim ? x : m)) : null;
+      lignes.push({ epreuve: e, essais, ret, ok: ret && ret.ecart <= 0, pct: ret ? (ret.ecart / ret.lim) * 100 : null });
+    });
+    return { g, age, col: cols[ic].label, lignes, ferme: aujourdhui > g.au };
+  }
+
+  // ------------------------------------------------------------ cumuls de points
+  function evaluerCumul(c, n) {
+    const age = c.anneeAge - n.naissance;
+    if (age < c.ages[0] || age > c.ages[1] || !n.sexe) return null;
+    const courses = coursesRetenues(n, c);
+    const meilleuresPts = {};
+    courses.forEach((p) => { if (p.points != null && (!meilleuresPts[p.epreuve] || p.points > meilleuresPts[p.epreuve].points)) meilleuresPts[p.epreuve] = p; });
+    const pris = {};
+    const lignes = c.elements.map((el) => {
+      const deja = el.groupe ? (pris[el.groupe] ||= []) : [];
+      const choix = el.parmi.map((e) => meilleuresPts[e]).filter((p) => p && !deja.includes(p.epreuve))
+        .sort((a, b) => b.points - a.points)[0] || null;
+      if (choix && el.groupe) deja.push(choix.epreuve);
+      return { el, p: choix };
+    });
+    const total = lignes.reduce((s, l) => s + (l.p ? l.p.points : 0), 0);
+    const complet = lignes.every((l) => l.p);
+    const seuil = c.seuil ? c.seuil[n.sexe] : null;
+    return { c, age, lignes, total, complet, seuil, ok: seuil != null && complet && total >= seuil, ferme: aujourdhui > c.au };
+  }
+
+  const bilanNageur = (n) => {
+    const grilles = GRILLES.map((g) => evaluerGrille(g, n)).filter(Boolean);
+    const cumuls = CUMULS.map((c) => evaluerCumul(c, n)).filter(Boolean);
+    return { grilles, cumuls };
+  };
+
+  // ------------------------------------------------------------ accueil
+  function accueil() {
+    document.title = "Suivi des nageurs · USB Longwy Natation";
+    if (!nageurs.length) {
+      $("contenu").innerHTML = `<section><h2>Nageurs</h2><p class="intro">Aucun nageur pour l'instant : lance la mise à jour en bas de la page.</p></section>`;
+      return;
+    }
+    const groupes = {};
+    nageurs.forEach((n) => (groupes[Math.min(ANNEE - n.naissance, 19)] ||= []).push(n));
+    const ages = Object.keys(groupes).map(Number).sort((a, b) => b - a);
+    const sansCourse = nageurs.every((n) => !(parNageur[n.iuf] || []).length);
+    $("contenu").innerHTML = `<section>
+      <h2>Nageurs du club</h2>
+      <p class="intro">Catégories ${ANNEE} (âge atteint dans l'année). Clique sur un nageur pour voir ses records, ses qualifications et les épreuves à sa portée.${sansCourse ? " <b>Aucune course chargée : lance la mise à jour en bas de la page.</b>" : ""}</p>
+      ${ages.map((a) => {
+        const liste = groupes[a].sort((x, y) => x.nom.localeCompare(y.nom) || x.prenom.localeCompare(y.prenom));
+        return `<div class="categorie"><h3>${categorie(a)}<small>né(e)s en ${ANNEE - a}${a <= 9 ? " et après" : a >= 19 ? " et avant" : ""} · ${liste.length} nageur${liste.length > 1 ? "s" : ""}</small></h3>
+          <div class="cartes">${liste.map((n) => {
+            const perfs = parNageur[n.iuf] || [];
+            const derniere = perfs.reduce((m, p) => (p.date > m ? p.date : m), "");
+            const { grilles } = bilanNageur(n);
+            const ouverts = grilles.filter((r) => !r.ferme);
+            const nbOk = ouverts.reduce((s, r) => s + r.lignes.filter((l) => l.ok).length, 0);
+            return `<a class="carte" href="#${esc(n.iuf)}"><b>${esc(n.prenom)} ${esc(n.nom)}</b>
+              <span>${derniere ? "Dernière course : " + dateCourte(derniere) : "Aucune course"}${nbOk ? ` · <span class="ok">${nbOk} temps qualificatif${nbOk > 1 ? "s" : ""}</span>` : ""}</span></a>`;
+          }).join("")}</div></div>`;
+      }).join("")}
+    </section>`;
+  }
+
+  // ------------------------------------------------------------ fiche nageur
+  let bassinRP = 25;
+  function fiche(n) {
+    const age = ANNEE - n.naissance;
+    document.title = `${n.prenom} ${n.nom} · Suivi USBL`;
+    const perfs = parNageur[n.iuf] || [];
+    const derniere = perfs.reduce((m, p) => (p.date > m ? p.date : m), "");
+    const { grilles, cumuls } = bilanNageur(n);
+    const ouverts = grilles.filter((r) => !r.ferme);
+    const qualifs = ouverts.filter((r) => r.lignes.some((l) => l.ok));
+
+    $("contenu").innerHTML = `
+      <a class="retour" href="#">← Tous les nageurs</a>
+      <div class="fiche-tete">
+        <p class="nageur-nom">${esc(n.prenom)} <span>${esc(n.nom)}</span></p>
+        <div class="meta"><strong>${categorie(age)}${new Date().getMonth() >= 8 && categorie(age + 1) !== categorie(age) ? ` (${categorie(age + 1)} en ${ANNEE + 1})` : ""} · ${n.sexe === "F" ? "fille" : n.sexe === "M" ? "garçon" : "?"}</strong>
+          né${n.sexe === "F" ? "e" : ""} en ${n.naissance} · ${perfs.length} course${perfs.length > 1 ? "s" : ""}${derniere ? "<br>dernière course le " + dateCourte(derniere) : ""}</div>
+      </div>
+      ${qualifs.length || cumuls.some((r) => r.ok && !r.ferme) ? `<ul class="resume">${cumuls.filter((r) => r.ok && !r.ferme).map((r) => `<li>${esc(r.c.nom)} : <b>qualifié</b></li>`).join("")}${qualifs.map((r) => `<li>${esc(r.g.nom)} : <b>${r.lignes.filter((l) => l.ok).length}</b> épreuve(s)</li>`).join("")}</ul>` : ""}
+      <section id="records"><h2>Records personnels</h2>
+        <p class="intro">Meilleur temps sur chaque épreuve. En surbrillance : les records battus lors de sa dernière compétition.</p>
+        <div class="controles"><div class="bascule" role="group" aria-label="Bassin">
+          <button type="button" data-b="25" aria-pressed="${bassinRP === 25}">25 m</button><button type="button" data-b="50" aria-pressed="${bassinRP === 50}">50 m</button></div></div>
+        <div id="tableRP"></div>
+      </section>
+      ${derniere ? `<section id="derniere"><h2>Dernière compétition</h2><div id="tableDerniere"></div></section>` : ""}
+      <section id="qualifs"><h2>Qualifications et engagements</h2>
+        <p class="intro">Seules les grilles qui concernent ${esc(n.prenom)} sont affichées. L'écart compare son meilleur temps retenu au temps limite : en surbrillance les épreuves où il est réalisé, « à portée » quand il manque moins de 3 %.</p>
+        ${cumuls.map(blocCumul).join("")}
+        ${grilles.map(blocGrille).join("") || `<p class="vide-msg">Aucune grille ne concerne cette catégorie.</p>`}
+      </section>`;
+
+    const rendreRP = () => {
+      const liste = perfs.filter((p) => p.bassin === bassinRP);
+      const epreuves = [...new Set(liste.map((p) => p.epreuve))].sort(triEpreuves);
+      $("tableRP").innerHTML = epreuves.length ? `<div class="defile"><table><thead><tr><th>Épreuve</th><th>Record</th><th>Points</th><th>Date</th><th>Lieu</th><th>Courses</th></tr></thead><tbody>
+        ${epreuves.map((e) => {
+          const b = meilleure(liste, e, bassinRP);
+          const nb = liste.filter((p) => p.epreuve === e).length;
+          return `<tr class="${b.date === derniere ? "qualif" : ""}"><th>${esc(e)}</th><td class="t">${esc(b.temps)}${b.date === derniere ? ' <span class="badge">RP</span>' : ""}</td>
+            <td>${b.points ?? ""}</td><td>${dateCourte(b.date)}</td><td>${esc(b.lieu)}</td><td>${nb}</td></tr>`;
+        }).join("")}</tbody></table></div>` : `<p class="vide-msg">Aucune course en bassin de ${bassinRP} m.</p>`;
+      document.querySelectorAll(".bascule button").forEach((bt) => bt.setAttribute("aria-pressed", +bt.dataset.b === bassinRP));
+    };
+    document.querySelectorAll(".bascule button").forEach((bt) => (bt.onclick = () => { bassinRP = +bt.dataset.b; rendreRP(); }));
+    if (!perfs.some((p) => p.bassin === bassinRP) && perfs.length) bassinRP = perfs[0].bassin;
+    rendreRP();
+
+    if (derniere) {
+      const du = perfs.filter((p) => p.date === derniere).sort((a, b) => triEpreuves(a.epreuve, b.epreuve));
+      const titre = compets[du[0].cpt] || du[0].lieu;
+      $("tableDerniere").innerHTML = `<p class="intro">${esc(titre)} — ${dateCourte(derniere)}, bassin de ${du[0].bassin} m.</p>
+        <div class="defile"><table><thead><tr><th>Épreuve</th><th>Temps</th><th>Points</th><th>Ancien record</th></tr></thead><tbody>
+        ${du.map((p) => {
+          const avant = perfs.filter((q) => q.epreuve === p.epreuve && q.bassin === p.bassin && q.date < p.date).reduce((m, q) => (!m || q.s < m.s ? q : m), null);
+          const rp = !avant || p.s < avant.s;
+          return `<tr class="${rp ? "qualif" : ""}"><th>${esc(p.epreuve)}</th><td class="t">${esc(p.temps)}${rp ? ` <span class="badge${avant ? "" : " premier"}">${avant ? "RP" : "1re fois"}</span>` : ""}</td>
+            <td>${p.points ?? ""}</td><td>${avant ? `${esc(avant.temps)} <span class="gain">(${rp ? "−" : "+"}${Math.abs(p.s - avant.s).toFixed(2)} s)</span>` : "—"}</td></tr>`;
+        }).join("")}</tbody></table></div>`;
+    }
+  }
+
+  function blocGrille(r) {
+    const { g, lignes } = r;
+    const nbOk = lignes.filter((l) => l.ok).length;
+    const proches = lignes.filter((l) => !l.ok && l.pct != null && l.pct <= 3).length;
+    const separes = g.bassins === "separes";
+    const bilan = r.ferme ? `<span class="g-bilan ferme">Qualifications closes le ${dateCourte(g.au)}${nbOk ? ` · ${nbOk} épreuve(s) réalisée(s)` : ""}</span>`
+      : `<span class="g-bilan">${nbOk ? `${nbOk} épreuve${nbOk > 1 ? "s" : ""} qualifiée${nbOk > 1 ? "s" : ""}` : "Pas encore qualifié"}${proches ? ` · ${proches} à portée` : ""}</span>`;
+    return `<details class="grille"${r.ferme ? "" : " open"}><summary><span class="g-nom">${esc(g.nom)}</span><span class="g-detail">${esc(g.detail)} · colonne ${esc(r.col)}</span>${bilan}</summary>
+      <div class="g-corps">
+        <p class="note">Temps retenus du ${dateCourte(g.du)} au ${dateCourte(g.au)}${g.bassins === "tous" ? ", tous bassins" : g.bassins === 25 ? ", en bassin de 25 m" : g.bassins === 50 ? ", en bassin de 50 m" : ""}. ${esc(g.note || "")} <i>Source : ${esc(g.source)}.</i></p>
+        <div class="defile"><table><thead><tr><th>Épreuve</th>${separes ? "<th>Limite 50 m</th><th>Limite 25 m</th>" : "<th>Temps limite</th>"}<th>Meilleur temps retenu</th><th>Écart</th><th></th></tr></thead><tbody>
+        ${lignes.map((l) => {
+          const lim = (b) => { const x = l.essais.find((e) => e.bassin == b); return x ? fmt(x.lim) : "—"; };
+          const ret = l.ret;
+          const etat = l.ok ? `<span class="etat oui">✓ réalisé</span>` : l.pct != null && l.pct <= 3 ? `<span class="etat proche">à portée</span>` : ret ? `<span class="etat non">—</span>` : `<span class="etat non">pas de temps</span>`;
+          return `<tr class="${l.ok ? "qualif" : ""}"><th>${esc(l.epreuve)}</th>${separes ? `<td class="t">${lim(50)}</td><td class="t">${lim(25)}</td>` : `<td class="t">${fmt(l.essais[0].lim)}</td>`}
+            <td>${ret ? `<span class="num" style="font-size:1.1rem;font-weight:600">${esc(ret.best.temps)}</span><span class="club">${dateCourte(ret.best.date)} · ${ret.best.bassin} m · ${esc(ret.best.lieu)}</span>` : ""}</td>
+            <td class="ecart">${ret ? `${ret.ecart <= 0 ? "−" : "+"}${Math.abs(ret.ecart).toFixed(2)} s <span class="club">${ret.ecart <= 0 ? "" : "+"}${l.pct.toFixed(1)} %</span>` : ""}</td><td>${etat}</td></tr>`;
+        }).join("")}</tbody></table></div>
+      </div></details>`;
+  }
+
+  function blocCumul(r) {
+    const { c } = r;
+    const manque = r.seuil != null ? r.seuil - r.total : null;
+    const bilan = r.ferme ? `<span class="g-bilan ferme">Période terminée le ${dateCourte(c.au)}</span>`
+      : `<span class="g-bilan">${r.total} pts${r.seuil != null ? (r.ok ? " · qualifié" : ` / ${r.seuil}`) : ""}</span>`;
+    return `<details class="grille"${r.ferme ? "" : " open"}><summary><span class="g-nom">${esc(c.nom)}</span><span class="g-detail">${esc(c.detail)}</span>${bilan}</summary>
+      <div class="g-corps">
+        <p class="note">Courses du ${dateCourte(c.du)} au ${dateCourte(c.au)}, tous bassins, points FFN de chaque course. ${esc(c.note || "")}</p>
+        <div class="defile"><table><thead><tr><th>Course retenue</th><th>Épreuve</th><th>Temps</th><th>Points</th><th>Date</th></tr></thead><tbody>
+        ${r.lignes.map((l) => l.p
+          ? `<tr><th>${esc(l.el.libelle)}</th><td>${esc(l.p.epreuve)} (${l.p.bassin} m)</td><td class="t">${esc(l.p.temps)}</td><td>${l.p.points}</td><td>${dateCourte(l.p.date)}</td></tr>`
+          : `<tr><th>${esc(l.el.libelle)}</th><td colspan="4"><span class="etat proche">à nager</span></td></tr>`).join("")}
+        </tbody></table></div>
+        <div class="total"><span>Total : <b>${r.total}</b> points</span>
+          ${r.seuil != null ? `<span>Seuil : <b>${r.seuil}</b> · ${r.ok ? `<span class="etat oui">✓ qualifié</span>` : !r.complet ? `<span class="etat non">${r.lignes.filter((l) => !l.p).length} course(s) à nager</span>` : `<span class="etat proche">manque ${manque} pts</span>`}</span>` : ""}
+          ${!r.complet && r.seuil == null ? `<span class="etat proche">${r.lignes.filter((l) => !l.p).length} course(s) à nager</span>` : ""}</div>
+      </div></details>`;
+  }
+
+  // ------------------------------------------------------------ navigation
+  const afficher = () => {
+    const iuf = decodeURIComponent(location.hash.slice(1));
+    const n = nageurs.find((x) => x.iuf === iuf);
+    n ? fiche(n) : accueil();
+    window.scrollTo(0, 0);
+  };
+  window.addEventListener("hashchange", afficher);
+  afficher();
+
+  // ------------------------------------------------------------ pied de page et mise à jour
+  const maj = (typeof DERNIERE_MAJ !== "undefined" && DERNIERE_MAJ) ? new Date(DERNIERE_MAJ) : null;
+  $("pied").textContent = maj && !isNaN(maj)
+    ? `Données FFN mises à jour le ${maj.getDate()} ${MOIS[maj.getMonth()]} ${maj.getFullYear()} à ${maj.getHours()} h ${String(maj.getMinutes()).padStart(2, "0")}.`
+    : "Données FFN pas encore chargées.";
+  // Boutons de mise à jour (définis dans donnees.js, absents du site de Luka)
+  if (typeof MISE_A_JOUR !== "undefined" && MISE_A_JOUR.length) {
+    const relais = MISE_A_JOUR.find((m) => m.relais);
+    if (relais) {
+      // Bouton en un clic : passe par le relais Cloudflare, qui lance la mise à jour sur GitHub
+      $("majBoutons").innerHTML = `<button type="button" id="majLancer">↻ ${esc(relais.libelle)}</button><p id="majEtat"></p>`;
+      const bouton = $("majLancer"), etat = $("majEtat");
+      let suivi = null;
+      const ecrire = (txt, occupe) => { etat.textContent = txt; bouton.disabled = occupe; };
+      const suivre = () => {
+        clearInterval(suivi);
+        const debut = Date.now();
+        ecrire("Mise à jour en cours… (2 à 3 minutes)", true);
+        suivi = setInterval(async () => {
+          try {
+            const r = await (await fetch(relais.relais + "/etat")).json();
+            if (r.statut !== "completed") {
+              if (Date.now() - debut > 15 * 60000) { clearInterval(suivi); ecrire("La mise à jour prend plus de temps que prévu. Recharge la page plus tard.", false); }
+              return;
+            }
+            clearInterval(suivi);
+            if (r.conclusion === "success") {
+              ecrire("Mise à jour terminée. Les nouvelles courses s'affichent d'ici 1 à 2 minutes : recharge alors la page.", false);
+            } else {
+              ecrire("La mise à jour a échoué. Tu peux réessayer un peu plus tard.", false);
+            }
+          } catch (e) { /* coupure réseau passagère : on réessaie au tour suivant */ }
+        }, 15000);
+      };
+      bouton.onclick = async () => {
+        ecrire("Lancement…", true);
+        try {
+          const r = await (await fetch(relais.relais + "/lancer", { method: "POST" })).json();
+          if (r.ok || r.raison === "en_cours") suivre();
+          else if (r.raison === "trop_tot") ecrire("Une mise à jour vient d'être faite. Réessaie dans quelques minutes.", false);
+          else ecrire("La mise à jour n'a pas pu être lancée. Réessaie plus tard.", false);
+        } catch (e) {
+          ecrire("Le service de mise à jour ne répond pas. Réessaie plus tard.", false);
+        }
+      };
+      // Une mise à jour déjà en cours (lancée depuis un autre appareil) ?
+      fetch(relais.relais + "/etat").then((r) => r.json()).then((r) => { if (r.statut && r.statut !== "completed") suivre(); }).catch(() => {});
+    } else {
+      $("majBoutons").innerHTML = MISE_A_JOUR.map((m) => `<a href="${esc(m.url)}" target="_blank" rel="noopener">↻ ${esc(m.libelle)}</a>`).join("") +
+        `<p>Ouvre GitHub : clique ensuite sur « Run workflow ». Les nouvelles courses apparaissent sur le site 2 à 3 minutes après.</p>`;
+    }
+  }
+})();
+</script>
+</body>
+</html>
