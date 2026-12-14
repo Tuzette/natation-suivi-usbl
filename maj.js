@@ -1,1 +1,1 @@
-const DERNIERE_MAJ = null;
+const DERNIERE_MAJ = "2026-12-14T11:27:58Z";

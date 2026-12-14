@@ -28,6 +28,7 @@ const NAGEURS = [
   {"iuf": "4437853", "nom": "KHBACH", "prenom": "Zoheir", "naissance": 2016, "sexe": "M"},
   {"iuf": "4320693", "nom": "LAMBERMONT", "prenom": "Lisa", "naissance": 2014, "sexe": "F"},
   {"iuf": "3913765", "nom": "MARGOT", "prenom": "Julie", "naissance": 2016, "sexe": "F"},
+  {"iuf": "3100923", "nom": "MARIANACCI", "prenom": "Stella", "naissance": 2011, "sexe": "F"},
   {"iuf": "4156780", "nom": "MAZZOCCA", "prenom": "Nolan", "naissance": 2016, "sexe": "M"},
   {"iuf": "4072119", "nom": "MEFFOUKH", "prenom": "Lina", "naissance": 2017, "sexe": "F"},
   {"iuf": "3520665", "nom": "MOSTEFA SBA", "prenom": "Islem", "naissance": 2010, "sexe": "M"},
@@ -36,5 +37,6 @@ const NAGEURS = [
   {"iuf": "4004919", "nom": "RACHIDI", "prenom": "Ylies", "naissance": 2013, "sexe": "M"},
   {"iuf": "3914249", "nom": "RENDINE", "prenom": "Mathias", "naissance": 2014, "sexe": "M"},
   {"iuf": "3902549", "nom": "RONDEAU", "prenom": "Lucie", "naissance": 2016, "sexe": "F"},
-  {"iuf": "4436054", "nom": "SANSIVIERO", "prenom": "Jules", "naissance": 2013, "sexe": "M"}
+  {"iuf": "4436054", "nom": "SANSIVIERO", "prenom": "Jules", "naissance": 2013, "sexe": "M"},
+  {"iuf": "3704089", "nom": "ZANON", "prenom": "Gabriel", "naissance": 2014, "sexe": "M"}
 ];
