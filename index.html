@@ -516,7 +516,7 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
       : `<span class="g-bilan">${nbOk ? `${nbOk} épreuve${nbOk > 1 ? "s" : ""} qualifiée${nbOk > 1 ? "s" : ""}` : "Pas encore qualifié"}${proches ? ` · ${proches} à portée` : ""}</span>`;
     return `<details class="grille"${r.ferme ? "" : " open"}><summary><span class="g-nom">${esc(g.nom)}</span><span class="g-detail">${esc(g.detail)} · colonne ${esc(r.col)}</span>${bilan}</summary>
       <div class="g-corps">
-        <p class="note">Temps retenus du ${dateCourte(g.du)} au ${dateCourte(g.au)}${g.bassins === "tous" ? ", tous bassins" : g.bassins === 25 ? ", en bassin de 25 m" : g.bassins === 50 ? ", en bassin de 50 m" : ""}. ${esc(g.note || "")} <i>Source : ${esc(g.source)}.</i></p>
+        <p class="note">${g.du < "2010" ? `Tous les temps, toutes saisons confondues, jusqu'au ${dateCourte(g.au)}` : `Temps retenus du ${dateCourte(g.du)} au ${dateCourte(g.au)}`}${g.bassins === "tous" ? ", tous bassins" : g.bassins === 25 ? ", en bassin de 25 m" : g.bassins === 50 ? ", en bassin de 50 m" : ""}. ${esc(g.note || "")} <i>Source : ${esc(g.source)}.</i></p>
         <div class="defile"><table><thead><tr><th>Épreuve</th>${separes ? "<th>Limite 50 m</th><th>Limite 25 m</th>" : "<th>Temps limite</th>"}<th>Meilleur temps retenu</th><th>Écart</th><th></th></tr></thead><tbody>
         ${lignes.map((l) => {
           const lim = (b) => { const x = l.essais.find((e) => e.bassin == b); return x ? fmt(x.lim) : "—"; };

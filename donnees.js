@@ -27,6 +27,13 @@ const CLUB = {
     "4152964", // GRESTA Evy
     "4320419", // GIRY Augustin
     "4320482", // GIRY Nino
+    "4320403", // GELINOTTE Mathilde
+    "3913767", // DRIOUICH Maryne
+    "3710289", // AMOROSI Matteo
+    "4320409", // GIOVARELLI Batiste
+    "4004757", // HMANI Anwar
+    "3914249", // RENDINE Mathias
+    "3704089", // ZANON Gabriel
   ],
 };
 
@@ -58,7 +65,7 @@ const GRILLES = [
     source: "Programme sportif CD54 2026-2027",
     anneeAge: 2027, ages: [0, 18],
     colonnes: { F: COL_DEP, M: COL_DEP },
-    bassins: "tous", du: "2026-09-01", au: "2027-06-11",
+    bassins: "tous", du: "2000-01-01", au: "2027-06-11",
     note: "2 courses complémentaires autorisées (pas le 800, le 1500 ni le 400 4 nages).",
     temps: {
       F: {
