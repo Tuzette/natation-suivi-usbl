@@ -140,9 +140,9 @@ const CUMULS = [
     nom: "Sélection avenir U11",
     detail: "Cumul de points, classement départemental",
     anneeAge: 2027, ages: [11, 11],
-    du: "2026-09-01", au: "2027-06-30",
+    du: "2026-12-13", au: "2027-04-04",
     competitions: "Avenir|U11",
-    note: "Seules comptent les courses des compétitions avenir (circuit U11).",
+    note: "Seules comptent les 3 journées avenir avant le rassemblement (13 déc. 2026, 7 févr. et 4 avr. 2027). Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
     elements: [
       { libelle: "Meilleur 100 m (hors 4 nages)", parmi: CENT, groupe: "cent" },
       { libelle: "2e meilleur 100 m (autre nage)", parmi: CENT, groupe: "cent" },
@@ -155,9 +155,9 @@ const CUMULS = [
     nom: "Sélection avenir U10 et moins",
     detail: "Cumul de points, classement départemental",
     anneeAge: 2027, ages: [0, 10],
-    du: "2026-09-01", au: "2027-06-30",
+    du: "2026-12-13", au: "2027-04-04",
     competitions: "Avenir|U11",
-    note: "Seules comptent les courses des compétitions avenir (circuit U11).",
+    note: "Seules comptent les 3 journées avenir avant le rassemblement (13 déc. 2026, 7 févr. et 4 avr. 2027). Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
     elements: [
       { libelle: "Meilleur 50 m", parmi: CINQUANTE, groupe: "cinquante" },
       { libelle: "2e meilleur 50 m (autre nage)", parmi: CINQUANTE, groupe: "cinquante" },
