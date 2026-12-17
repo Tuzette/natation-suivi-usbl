@@ -9,13 +9,31 @@ const CLUB = {
   nom: "USB Longwy Natation",
   idclb: 470,              // identifiant du club sur ffn.extranat.fr
   structure: "23105400470",
-  naissanceMin: 2014,      // nageurs suivis : nés en 2014 et après (benjamins et avenirs)…
-  // … ainsi que ces nageurs plus âgés (IUF), ajoutés à la demande :
-  ajouts: [
+  // Nageurs suivis (IUF). Pour en ajouter un : copier son IUF depuis l'encadré
+  // « Nouveaux nageurs détectés » du tableau de bord.
+  suivis: [
+    "3856111", // BISCEGLIE Lina (2018)
+    "4072119", // MEFFOUKH Lina (2017)
+    "4004462", // AMOROSI Chiara (2016)
+    "4376162", // AMSTUZ Sarah (2016)
+    "4657014", // FAYE Sofia (2016)
+    "3913765", // MARGOT Julie (2016)
+    "3902549", // RONDEAU Lucie (2016)
+    "4090384", // GERGEN Justin (2016)
+    "4437853", // KHBACH Zoheir (2016)
+    "4156780", // MAZZOCCA Nolan (2016)
+    "4004490", // BLAIN Arya (2015)
+    "3703723", // BISCEGLIE Luka (2015)
+    "3069643", // DELAWOEVRE Gabriel (2015)
+    "4155095", // POENAR Darian (2015)
+    "4320693", // LAMBERMONT Lisa (2014)
+    "4010695", // BREDE Jan (2014)
+    "3913889", // OUESLATI Sacha (2014)
     "4436054", // SANSIVIERO Jules (2013)
   ],
-  // Nageurs à ne pas suivre (IUF), même s'ils nagent encore pour le club :
-  retraits: [
+  // Nageurs du club qu'on ne suit pas : ils n'apparaissent pas non plus
+  // dans l'encadré « Nouveaux nageurs détectés ».
+  ignores: [
     "2696177", // FAVIA Aisling
     "3026189", // LEMMER Rose
     "4436006", // THILL Hugo
@@ -34,6 +52,11 @@ const CLUB = {
     "4004757", // HMANI Anwar
     "3914249", // RENDINE Mathias
     "3704089", // ZANON Gabriel
+    "4436011", // DEHALLEUX Lukas
+    "2188983", // DEGLIN Alexandre
+    "2569399", // GEOFFROY Jade
+    "3520665", // MOSTEFA SBA Islem
+    "4004919", // RACHIDI Ylies
   ],
 };
 
@@ -49,6 +72,7 @@ const CLUB = {
 //   du / au     : période où les performances comptent (incluses)
 //   competitions: si présent, seules les courses faites dans une compétition dont
 //                 le nom correspond comptent (expression régulière)
+//   idCompetitions: si présent, seules les courses de ces compétitions (identifiants FFN) comptent
 //   temps       : une ligne par épreuve, un temps par colonne ("-" = épreuve non proposée)
 // ---------------------------------------------------------------------
 
@@ -134,15 +158,25 @@ const CENT = ["100 NL", "100 Dos", "100 Brasse", "100 Papillon"];
 const CINQUANTE = ["50 NL", "50 Dos", "50 Brasse", "50 Papillon"];
 const DEUX_CENTS = ["200 NL", "200 Dos", "200 Brasse", "200 Papillon"];
 
+// Journées avenir qui comptent pour la sélection : identifiant FFN de chaque
+// journée (le nombre après « idcpt= » dans l'adresse de ses résultats). Le tableau
+// de bord signale toute compétition avenir ou U11 nagée par un enfant et pas
+// encore dans cette liste.
+const JOURNEES_AVENIR = [
+  "95324", // Journée 1 — 13 déc. 2026, Pont-à-Mousson (Interclubs départementaux U11)
+  // "…",  // Journée 2
+  // "…",  // Journée 3
+];
+
 const CUMULS = [
   {
     id: "avenir-u11",
     nom: "Sélection avenir U11",
     detail: "Cumul de points, classement départemental",
     anneeAge: 2027, ages: [11, 11],
-    du: "2026-12-13", au: "2027-04-04",
-    competitions: "Avenir|U11",
-    note: "Seules comptent les 3 journées avenir avant le rassemblement (13 déc. 2026, 7 févr. et 4 avr. 2027). Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
+    du: "2026-09-01", au: "2027-06-30",
+    idCompetitions: JOURNEES_AVENIR,
+    note: "Seules comptent les journées avenir avant le rassemblement. Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
     elements: [
       { libelle: "Meilleur 100 m (hors 4 nages)", parmi: CENT, groupe: "cent" },
       { libelle: "2e meilleur 100 m (autre nage)", parmi: CENT, groupe: "cent" },
@@ -155,9 +189,9 @@ const CUMULS = [
     nom: "Sélection avenir U10 et moins",
     detail: "Cumul de points, classement départemental",
     anneeAge: 2027, ages: [0, 10],
-    du: "2026-12-13", au: "2027-04-04",
-    competitions: "Avenir|U11",
-    note: "Seules comptent les 3 journées avenir avant le rassemblement (13 déc. 2026, 7 févr. et 4 avr. 2027). Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
+    du: "2026-09-01", au: "2027-06-30",
+    idCompetitions: JOURNEES_AVENIR,
+    note: "Seules comptent les journées avenir avant le rassemblement. Catégorie de 2027 pour toute la saison : les courses d'une journée nagée dans la catégorie précédente comptent seulement si elles entrent dans la formule.",
     elements: [
       { libelle: "Meilleur 50 m", parmi: CINQUANTE, groupe: "cinquante" },
       { libelle: "2e meilleur 50 m (autre nage)", parmi: CINQUANTE, groupe: "cinquante" },

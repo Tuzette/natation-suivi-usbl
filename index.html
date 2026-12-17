@@ -144,6 +144,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .compet table { table-layout: fixed; min-width: 420px; }
 .compet table td { border-bottom: 1px solid var(--ligne); white-space: normal; }
 .compet table tr:last-child td { border-bottom: 0; }
+.a-verifier { border: 2px solid #E0A100; background: var(--surface); border-radius: 10px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.a-verifier h3 { margin: 0 0 .3rem; font-family: var(--chiffre); font-size: 1.2rem; color: #B26A00; }
+.a-verifier p { margin: .4rem 0 .2rem; font-size: .95rem; }
+.a-verifier ul { margin: 0; padding-left: 1.2rem; font-size: .95rem; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
 .kpi { background: var(--surface); border: 1px solid var(--ligne); border-radius: 10px; padding: .9rem 1rem; }
 .kpi h3 { font-family: var(--chiffre); font-weight: 600; font-size: 1.25rem; color: var(--bassin); margin: 0; }
@@ -293,9 +297,10 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
   };
 
   // ------------------------------------------------------------ données
-  const ajouts = CLUB.ajouts || [], retraits = CLUB.retraits || [];
-  const nageurs = (typeof NAGEURS !== "undefined" ? NAGEURS : [])
-    .filter((n) => !retraits.includes(n.iuf) && (n.naissance >= CLUB.naissanceMin || ajouts.includes(n.iuf)));
+  const suivis = CLUB.suivis || [], ignores = CLUB.ignores || [];
+  const tous = typeof NAGEURS !== "undefined" ? NAGEURS : [];
+  const nageurs = tous.filter((n) => suivis.includes(n.iuf));
+  const nouveaux = tous.filter((n) => !suivis.includes(n.iuf) && !ignores.includes(n.iuf) && ANNEE - n.naissance <= 18);
   const SAISON = `${new Date().getMonth() >= 8 ? ANNEE : ANNEE - 1}-09-01`;
   const parNageur = {};
   (typeof PERFORMANCES_FFN !== "undefined" ? PERFORMANCES_FFN : []).forEach((p) => (parNageur[p.iuf] ||= []).push({ ...p, s: sec(p.temps) }));
@@ -306,7 +311,8 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
   const coursesRetenues = (n, regle) => {
     const re = regle.competitions ? new RegExp(regle.competitions, "i") : null;
     return (parNageur[n.iuf] || []).filter((p) =>
-      p.date >= regle.du && p.date <= regle.au && (!re || re.test(compets[p.cpt] || "")));
+      p.date >= regle.du && p.date <= regle.au && (!re || re.test(compets[p.cpt] || ""))
+      && (!regle.idCompetitions || regle.idCompetitions.includes(p.cpt)));
   };
   const meilleure = (liste, epreuve, bassin) => liste
     .filter((p) => p.epreuve === epreuve && (bassin == null || p.bassin === bassin))
@@ -413,9 +419,22 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
         }).join("")}</tbody></table></div>`;
     };
     const sansCourse = nageurs.every((n) => !(parNageur[n.iuf] || []).length);
+    const listeAvenir = (typeof JOURNEES_AVENIR !== "undefined" ? JOURNEES_AVENIR : []);
+    const journeesAVerifier = {};
+    nageurs.forEach((n) => (parNageur[n.iuf] || []).forEach((p) => {
+      if (p.date >= SAISON && !listeAvenir.includes(p.cpt) && /avenir|U11/i.test(compets[p.cpt] || "")) journeesAVerifier[p.cpt] = { titre: compets[p.cpt], date: p.date };
+    }));
+    const aVerifier = Object.entries(journeesAVerifier);
+    const encadre = nouveaux.length || aVerifier.length ? `<div class="a-verifier"><h3>À vérifier</h3>
+      ${nouveaux.length ? `<p><b>Nouveaux nageurs détectés</b> — pour les suivre, ajoute leur IUF à la liste <code>suivis</code> de <code>donnees.js</code> ; sinon à la liste <code>ignores</code>.</p>
+        <ul>${nouveaux.sort((a, b) => b.naissance - a.naissance).map((n) => `<li>${esc(n.prenom)} ${esc(n.nom)} (${n.naissance}, ${n.sexe === "F" ? "fille" : "garçon"}) — IUF <code>${esc(n.iuf)}</code></li>`).join("")}</ul>` : ""}
+      ${aVerifier.length ? `<p><b>Compétitions avenir ou U11 pas encore comptées</b> — si c'est une journée avenir, ajoute son identifiant à <code>JOURNEES_AVENIR</code> dans <code>donnees.js</code>.</p>
+        <ul>${aVerifier.map(([id, c]) => `<li>${esc(c.titre)} — ${dateCourte(c.date)} — identifiant <code>${esc(id)}</code></li>`).join("")}</ul>` : ""}
+    </div>` : "";
     $("contenu").innerHTML = `<section>
       <h2>Tableau de bord</h2>
       <p class="intro">Saison ${SAISON.slice(0, 4)}-${+SAISON.slice(0, 4) + 1}, catégories 2027. Un nageur est compté qualifié dès qu'il a au moins une épreuve (ou les points, pour les benjamins).${sansCourse ? " <b>Aucune course chargée : lance la mise à jour en bas de la page.</b>" : ""}</p>
+      ${encadre}
       <div class="kpis">
         ${bloc("Départementaux d'été", "Joeuf, 12 et 13 juin 2027", (r) => !!r.dep, (r) => r.depOk > 0)}
         ${bloc("Webconfrontation benjamins", "Nés en 2014 et 2015 · aux temps ou aux points", (r) => r.benj, (r) => r.benjOkTemps > 0 || r.benjOkPoints)}
@@ -447,13 +466,6 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
           né${n.sexe === "F" ? "e" : ""} en ${n.naissance} · ${perfs.length} course${perfs.length > 1 ? "s" : ""}${derniere ? "<br>dernière course le " + dateCourte(derniere) : ""}</div>
       </div>
       ${qualifs.length || cumuls.some((r) => r.ok && !r.ferme) ? `<ul class="resume">${cumuls.filter((r) => r.ok && !r.ferme).map((r) => `<li>${esc(r.c.nom)} : <b>qualifié</b></li>`).join("")}${qualifs.map((r) => `<li>${esc(r.g.nom)} : <b>${r.lignes.filter((l) => l.ok).length}</b> épreuve(s)</li>`).join("")}</ul>` : ""}
-      <section id="records"><h2>Records personnels</h2>
-        <p class="intro">Meilleur temps sur chaque épreuve. En surbrillance : les records battus lors de sa dernière compétition.</p>
-        <div class="controles"><div class="bascule" role="group" aria-label="Bassin">
-          <button type="button" data-b="25" aria-pressed="${bassinRP === 25}">25 m</button><button type="button" data-b="50" aria-pressed="${bassinRP === 50}">50 m</button></div></div>
-        <div id="tableRP"></div>
-      </section>
-      ${derniere ? `<section id="derniere"><h2>Dernière compétition</h2><div id="tableDerniere"></div></section>` : ""}
       <section id="viser"><h2>Courses à viser</h2>
         <p class="intro">Les épreuves où ${esc(n.prenom)} est le plus près d'un temps de qualification, et les courses qui manquent pour les cumuls de points.</p>
         ${blocViser(grilles, cumuls)}
@@ -462,6 +474,13 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
         <p class="intro">Seules les grilles qui concernent ${esc(n.prenom)} sont affichées. L'écart compare son meilleur temps retenu au temps limite : en surbrillance les épreuves où il est réalisé, « à portée » quand il manque moins de 3 %.</p>
         ${cumuls.map(blocCumul).join("")}
         ${grilles.map(blocGrille).join("") || `<p class="vide-msg">Aucune grille ne concerne cette catégorie.</p>`}
+      </section>
+      ${derniere ? `<section id="derniere"><h2>Dernière compétition</h2><div id="tableDerniere"></div></section>` : ""}
+      <section id="records"><h2>Records personnels</h2>
+        <p class="intro">Meilleur temps sur chaque épreuve. En surbrillance : les records battus lors de sa dernière compétition.</p>
+        <div class="controles"><div class="bascule" role="group" aria-label="Bassin">
+          <button type="button" data-b="25" aria-pressed="${bassinRP === 25}">25 m</button><button type="button" data-b="50" aria-pressed="${bassinRP === 50}">50 m</button></div></div>
+        <div id="tableRP"></div>
       </section>`;
 
     const rendreRP = () => {
@@ -495,12 +514,19 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
   }
 
   function blocViser(grilles, cumuls) {
-    const proches = grilles.filter(ouvert).flatMap((r) => r.lignes.filter((l) => !l.ok && l.ret).map((l) => ({ r, l })))
-      .sort((a, b) => a.l.pct - b.l.pct).slice(0, 10);
+    // une ligne par épreuve : la compétition (pas encore qualifiée) où le nageur est le plus près
+    const parEpreuve = {};
+    grilles.filter(ouvert).forEach((r) => r.lignes.filter((l) => !l.ok && l.ret).forEach((l) => {
+      const x = parEpreuve[l.epreuve];
+      if (!x) parEpreuve[l.epreuve] = { r, l, autres: [] };
+      else if (l.pct < x.l.pct) { x.autres.push(x.r.g.nom); x.r = r; x.l = l; }
+      else x.autres.push(r.g.nom);
+    }));
+    const proches = Object.values(parEpreuve).sort((a, b) => a.l.pct - b.l.pct).slice(0, 10);
     const manquent = cumuls.filter(ouvert).flatMap((r) => r.lignes.filter((x) => !x.p).map((x) => ({ r, x })));
     if (!proches.length && !manquent.length) return `<p class="vide-msg">Rien à signaler pour l'instant.</p>`;
     return `${proches.length ? `<div class="defile"><table><thead><tr><th>Épreuve</th><th>Compétition</th><th>Temps limite</th><th>Son meilleur</th><th>Il manque</th></tr></thead><tbody>
-      ${proches.map(({ r, l }) => `<tr><th>${esc(l.epreuve)}</th><td>${esc(r.g.nom)}${l.essais.length > 1 || r.g.bassins === "tous" ? "" : ` <small class="club">${r.g.bassins} m</small>`}</td>
+      ${proches.map(({ r, l, autres }) => `<tr><th>${esc(l.epreuve)}</th><td>${esc(r.g.nom)}${autres.length ? `<small class="club">aussi : ${autres.map(esc).join(", ")}</small>` : ""}</td>
         <td class="t">${fmt(l.ret.lim)}</td><td>${esc(l.ret.best.temps)} <small class="club">${l.ret.best.bassin} m · ${dateCourte(l.ret.best.date)}</small></td>
         <td class="ecart">${l.ret.ecart.toFixed(2)} s <span class="${l.pct <= 3 ? "etat proche" : "club"}">${l.pct.toFixed(1)} %</span></td></tr>`).join("")}
       </tbody></table></div>` : ""}
