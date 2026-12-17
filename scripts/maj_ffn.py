@@ -31,7 +31,6 @@ F_COMPETS = RACINE / "competitions-ffn.js"
 F_REGLAGES = RACINE / "donnees.js"
 
 IDCLB = 470
-AGE_MAX = 18
 BASE = "https://ffn.extranat.fr/webffn/"
 URL_FICHE = BASE + "nat_recherche.php?idact=nat&idrch_id={iuf}&idbas={bassin}&idopt=prf"
 URL_CLUB = BASE + "resultats.php?idact=nat&idcpt={cpt}&go=res&idclb={clb}"
@@ -176,7 +175,8 @@ def main():
     nageurs = {n["iuf"]: n for n in (lire_js(F_NAGEURS, "NAGEURS") or [])}
     competitions = lire_js(F_COMPETS, "COMPETITIONS_FFN") or {}
     ajouts, retraits = liste_iuf("ajouts"), liste_iuf("retraits")
-    jeune = lambda n: n["iuf"] not in retraits and (annee - n["naissance"] <= AGE_MAX or n["iuf"] in ajouts)
+    naissance_min = int(re.search(r"naissanceMin:\s*(\d{4})", F_REGLAGES.read_text(encoding="utf-8")).group(1))
+    jeune = lambda n: n["iuf"] not in retraits and (n["naissance"] >= naissance_min or n["iuf"] in ajouts)
 
     perfs, fiches_lues, erreurs = {}, set(), []
     a_lire = []
@@ -214,8 +214,10 @@ def main():
         except Exception as e:
             erreurs.append(f"compétition {cpt} : {e}")
 
-    # Les compétitions des courses plus anciennes : on garde juste leur nom au besoin
-    toutes = sorted({q["cpt"] for p in perfs.values() for q in p if q["cpt"]} - set(competitions))
+    # Nom des autres compétitions récentes (celles qui servent aux qualifications) ;
+    # les plus anciennes ne sont pas lues, pour garder une mise à jour rapide
+    toutes = sorted({q["cpt"] for p in perfs.values() for q in p
+                     if q["cpt"] and q["date"] >= debut_recherche} - set(competitions))
     for cpt in toutes:
         try:
             titre, _ = lire_resultats_club(lire(URL_CLUB.format(cpt=cpt, clb=IDCLB)))
@@ -239,7 +241,7 @@ def main():
     liste.sort(key=lambda q: (q["iuf"], q["date"], q["epreuve"], q["bassin"]))
 
     ecrire_js(F_NAGEURS, "NAGEURS", jeunes,
-              "Nageurs suivis (jeunes du club + ajouts de donnees.js), trouvés dans les résultats FFN.")
+              "Nageurs suivis (nés depuis naissanceMin + ajouts de donnees.js), trouvés dans les résultats FFN.")
     ecrire_js(F_PERFS, "PERFORMANCES_FFN", liste,
               "Courses individuelles lues sur la fiche FFN de chaque nageur (cpt = id de la compétition).")
     ecrire_js(F_COMPETS, "COMPETITIONS_FFN", competitions, "Nom de chaque compétition, par identifiant FFN.")

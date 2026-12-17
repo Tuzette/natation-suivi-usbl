@@ -144,6 +144,16 @@ tbody tr:last-child td { border-bottom: 0; }
 .compet table { table-layout: fixed; min-width: 420px; }
 .compet table td { border-bottom: 1px solid var(--ligne); white-space: normal; }
 .compet table tr:last-child td { border-bottom: 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
+.kpi { background: var(--surface); border: 1px solid var(--ligne); border-radius: 10px; padding: .9rem 1rem; }
+.kpi h3 { font-family: var(--chiffre); font-weight: 600; font-size: 1.25rem; color: var(--bassin); margin: 0; }
+.kpi-sous { font-size: .85rem; color: var(--encre-douce); margin: .1rem 0 .6rem; }
+.kpi-nb { display: flex; gap: 1.5rem; }
+.kpi-nb div { display: flex; flex-direction: column; }
+.kpi-nb b { font-family: var(--chiffre); font-size: 2.2rem; line-height: 1; }
+.kpi-nb span { font-size: .85rem; color: var(--encre-douce); }
+table.bilan td, table.bilan th { white-space: nowrap; }
+table.bilan small { font-weight: 400; color: var(--encre-douce); }
 .vide-msg { color: var(--encre-douce); padding: 1rem 0; }
 
 
@@ -285,7 +295,8 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
   // ------------------------------------------------------------ données
   const ajouts = CLUB.ajouts || [], retraits = CLUB.retraits || [];
   const nageurs = (typeof NAGEURS !== "undefined" ? NAGEURS : [])
-    .filter((n) => !retraits.includes(n.iuf) && (ANNEE - n.naissance <= CLUB.ageMax || ajouts.includes(n.iuf)));
+    .filter((n) => !retraits.includes(n.iuf) && (n.naissance >= CLUB.naissanceMin || ajouts.includes(n.iuf)));
+  const SAISON = `${new Date().getMonth() >= 8 ? ANNEE : ANNEE - 1}-09-01`;
   const parNageur = {};
   (typeof PERFORMANCES_FFN !== "undefined" ? PERFORMANCES_FFN : []).forEach((p) => (parNageur[p.iuf] ||= []).push({ ...p, s: sec(p.temps) }));
   const compets = typeof COMPETITIONS_FFN !== "undefined" ? COMPETITIONS_FFN : {};
@@ -358,33 +369,63 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
   };
 
   // ------------------------------------------------------------ accueil
+  const ouvert = (r) => !r.ferme;
+  const resumeNageur = (n) => {
+    const { grilles, cumuls } = bilanNageur(n);
+    const dep = grilles.find((r) => r.g.id === "dep-ete");
+    const benjT = grilles.find((r) => r.g.id === "webconf-benjamins");
+    const benjP = cumuls.find((r) => r.c.id.startsWith("benjamins-points"));
+    const avenir = cumuls.find((r) => r.c.id.startsWith("avenir"));
+    const nbOk = (r) => (r ? r.lignes.filter((l) => l.ok).length : 0);
+    const nbProche = (r) => (r ? r.lignes.filter((l) => !l.ok && l.pct != null && l.pct <= 3).length : 0);
+    return {
+      n, dep, benjT, benjP, avenir,
+      courses: (parNageur[n.iuf] || []).filter((p) => p.date >= SAISON).length,
+      depOk: nbOk(dep), depProche: nbProche(dep),
+      benjOkTemps: nbOk(benjT), benjOkPoints: !!(benjP && benjP.ok),
+      benj: !!(benjT || benjP),
+    };
+  };
+
   function accueil() {
     document.title = "Suivi des nageurs · USB Longwy Natation";
     if (!nageurs.length) {
       $("contenu").innerHTML = `<section><h2>Nageurs</h2><p class="intro">Aucun nageur pour l'instant : lance la mise à jour en bas de la page.</p></section>`;
       return;
     }
-    const groupes = {};
-    nageurs.forEach((n) => (groupes[Math.min(ANNEE - n.naissance, 19)] ||= []).push(n));
-    const ages = Object.keys(groupes).map(Number).sort((a, b) => b - a);
+    const R = nageurs.map(resumeNageur);
+    const cat = (n) => categorie(2027 - n.naissance);
+    const bloc = (titre, sous, filtre, estOk) => {
+      const parSexe = (sx) => { const l = R.filter((r) => r.n.sexe === sx && filtre(r)); return { tot: l.length, ok: l.filter(estOk).length }; };
+      const f = parSexe("F"), g = parSexe("M");
+      return `<div class="kpi"><h3>${titre}</h3><p class="kpi-sous">${sous}</p>
+        <div class="kpi-nb"><div><b>${f.ok}</b><span>fille${f.ok > 1 ? "s" : ""} qualifiée${f.ok > 1 ? "s" : ""} sur ${f.tot}</span></div>
+        <div><b>${g.ok}</b><span>garçon${g.ok > 1 ? "s" : ""} qualifié${g.ok > 1 ? "s" : ""} sur ${g.tot}</span></div></div></div>`;
+    };
+    const tableau = (sx) => {
+      const l = R.filter((r) => r.n.sexe === sx).sort((a, b) => b.n.naissance - a.n.naissance || a.n.nom.localeCompare(b.n.nom) || a.n.prenom.localeCompare(b.n.prenom));
+      return `<div class="defile"><table class="bilan"><thead><tr><th>Nageur</th><th>Cat. 2027</th><th>Courses<br><small>cette saison</small></th><th>Départementaux<br><small>épreuves qualifiées</small></th><th>Benjamins<br><small>temps · points</small></th><th>Avenir<br><small>points</small></th></tr></thead><tbody>
+        ${l.map((r) => {
+          const dep = r.dep ? `${r.depOk ? `<span class="etat oui">${r.depOk}</span>` : "0"}${r.depProche ? ` <span class="etat proche">+${r.depProche} à portée</span>` : ""}` : "—";
+          const benj = !r.benj ? "—" : `${r.benjOkTemps ? `<span class="etat oui">${r.benjOkTemps} épr.</span>` : "0 épr."} · ${r.benjP ? (r.benjOkPoints ? `<span class="etat oui">✓ ${r.benjP.total} pts</span>` : `${r.benjP.total} / ${r.benjP.seuil} pts${r.benjP.complet ? "" : ` <small>(${r.benjP.lignes.filter((x) => !x.p).length} course(s) à nager)</small>`}`) : "—"}`;
+          const av = r.avenir ? `${r.avenir.total} pts${r.avenir.complet ? "" : ` <small>(${r.avenir.lignes.filter((x) => !x.p).length}/3 à nager)</small>`}` : "—";
+          return `<tr><th><a href="#${esc(r.n.iuf)}">${esc(r.n.prenom)} ${esc(r.n.nom)}</a> <small class="club">${r.n.naissance}</small></th><td>${cat(r.n)}</td><td>${r.courses}</td><td>${dep}</td><td>${benj}</td><td>${av}</td></tr>`;
+        }).join("")}</tbody></table></div>`;
+    };
     const sansCourse = nageurs.every((n) => !(parNageur[n.iuf] || []).length);
     $("contenu").innerHTML = `<section>
-      <h2>Nageurs du club</h2>
-      <p class="intro">Catégories ${ANNEE} (âge atteint dans l'année). Clique sur un nageur pour voir ses records, ses qualifications et les épreuves à sa portée.${sansCourse ? " <b>Aucune course chargée : lance la mise à jour en bas de la page.</b>" : ""}</p>
-      ${ages.map((a) => {
-        const liste = groupes[a].sort((x, y) => x.nom.localeCompare(y.nom) || x.prenom.localeCompare(y.prenom));
-        return `<div class="categorie"><h3>${categorie(a)}<small>né(e)s en ${ANNEE - a}${a <= 9 ? " et après" : a >= 19 ? " et avant" : ""} · ${liste.length} nageur${liste.length > 1 ? "s" : ""}</small></h3>
-          <div class="cartes">${liste.map((n) => {
-            const perfs = parNageur[n.iuf] || [];
-            const derniere = perfs.reduce((m, p) => (p.date > m ? p.date : m), "");
-            const { grilles } = bilanNageur(n);
-            const ouverts = grilles.filter((r) => !r.ferme);
-            const nbOk = ouverts.reduce((s, r) => s + r.lignes.filter((l) => l.ok).length, 0);
-            return `<a class="carte" href="#${esc(n.iuf)}"><b>${esc(n.prenom)} ${esc(n.nom)}</b>
-              <span>${derniere ? "Dernière course : " + dateCourte(derniere) : "Aucune course"}${nbOk ? ` · <span class="ok">${nbOk} temps qualificatif${nbOk > 1 ? "s" : ""}</span>` : ""}</span></a>`;
-          }).join("")}</div></div>`;
-      }).join("")}
-    </section>`;
+      <h2>Tableau de bord</h2>
+      <p class="intro">Saison ${SAISON.slice(0, 4)}-${+SAISON.slice(0, 4) + 1}, catégories 2027. Un nageur est compté qualifié dès qu'il a au moins une épreuve (ou les points, pour les benjamins).${sansCourse ? " <b>Aucune course chargée : lance la mise à jour en bas de la page.</b>" : ""}</p>
+      <div class="kpis">
+        ${bloc("Départementaux d'été", "Joeuf, 12 et 13 juin 2027", (r) => !!r.dep, (r) => r.depOk > 0)}
+        ${bloc("Webconfrontation benjamins", "Nés en 2014 et 2015 · aux temps ou aux points", (r) => r.benj, (r) => r.benjOkTemps > 0 || r.benjOkPoints)}
+        <div class="kpi"><h3>Sélection avenir</h3><p class="kpi-sous">Nés en 2016 et après · cumul de points</p>
+          <div class="kpi-nb">${["F", "M"].map((sx) => { const l = R.filter((r) => r.n.sexe === sx && r.avenir); const c = l.filter((r) => r.avenir.complet).length;
+            return `<div><b>${c}</b><span>${sx === "F" ? "fille" : "garçon"}${c > 1 ? "s" : ""} avec les 3 courses, sur ${l.length}</span></div>`; }).join("")}</div></div>
+      </div>
+    </section>
+    <section><h2>Filles · ${R.filter((r) => r.n.sexe === "F").length}</h2>${tableau("F")}</section>
+    <section><h2>Garçons · ${R.filter((r) => r.n.sexe === "M").length}</h2>${tableau("M")}</section>`;
   }
 
   // ------------------------------------------------------------ fiche nageur
@@ -399,7 +440,7 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
     const qualifs = ouverts.filter((r) => r.lignes.some((l) => l.ok));
 
     $("contenu").innerHTML = `
-      <a class="retour" href="#">← Tous les nageurs</a>
+      <a class="retour" href="#">← Tableau de bord</a>
       <div class="fiche-tete">
         <p class="nageur-nom">${esc(n.prenom)} <span>${esc(n.nom)}</span></p>
         <div class="meta"><strong>${categorie(age)}${new Date().getMonth() >= 8 && categorie(age + 1) !== categorie(age) ? ` (${categorie(age + 1)} en ${ANNEE + 1})` : ""} · ${n.sexe === "F" ? "fille" : n.sexe === "M" ? "garçon" : "?"}</strong>
@@ -413,6 +454,10 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
         <div id="tableRP"></div>
       </section>
       ${derniere ? `<section id="derniere"><h2>Dernière compétition</h2><div id="tableDerniere"></div></section>` : ""}
+      <section id="viser"><h2>Courses à viser</h2>
+        <p class="intro">Les épreuves où ${esc(n.prenom)} est le plus près d'un temps de qualification, et les courses qui manquent pour les cumuls de points.</p>
+        ${blocViser(grilles, cumuls)}
+      </section>
       <section id="qualifs"><h2>Qualifications et engagements</h2>
         <p class="intro">Seules les grilles qui concernent ${esc(n.prenom)} sont affichées. L'écart compare son meilleur temps retenu au temps limite : en surbrillance les épreuves où il est réalisé, « à portée » quand il manque moins de 3 %.</p>
         ${cumuls.map(blocCumul).join("")}
@@ -447,6 +492,19 @@ td.ecart { font-family: var(--chiffre); font-variant-numeric: tabular-nums; font
             <td>${p.points ?? ""}</td><td>${avant ? `${esc(avant.temps)} <span class="gain">(${rp ? "−" : "+"}${Math.abs(p.s - avant.s).toFixed(2)} s)</span>` : "—"}</td></tr>`;
         }).join("")}</tbody></table></div>`;
     }
+  }
+
+  function blocViser(grilles, cumuls) {
+    const proches = grilles.filter(ouvert).flatMap((r) => r.lignes.filter((l) => !l.ok && l.ret).map((l) => ({ r, l })))
+      .sort((a, b) => a.l.pct - b.l.pct).slice(0, 10);
+    const manquent = cumuls.filter(ouvert).flatMap((r) => r.lignes.filter((x) => !x.p).map((x) => ({ r, x })));
+    if (!proches.length && !manquent.length) return `<p class="vide-msg">Rien à signaler pour l'instant.</p>`;
+    return `${proches.length ? `<div class="defile"><table><thead><tr><th>Épreuve</th><th>Compétition</th><th>Temps limite</th><th>Son meilleur</th><th>Il manque</th></tr></thead><tbody>
+      ${proches.map(({ r, l }) => `<tr><th>${esc(l.epreuve)}</th><td>${esc(r.g.nom)}${l.essais.length > 1 || r.g.bassins === "tous" ? "" : ` <small class="club">${r.g.bassins} m</small>`}</td>
+        <td class="t">${fmt(l.ret.lim)}</td><td>${esc(l.ret.best.temps)} <small class="club">${l.ret.best.bassin} m · ${dateCourte(l.ret.best.date)}</small></td>
+        <td class="ecart">${l.ret.ecart.toFixed(2)} s <span class="${l.pct <= 3 ? "etat proche" : "club"}">${l.pct.toFixed(1)} %</span></td></tr>`).join("")}
+      </tbody></table></div>` : ""}
+      ${manquent.length ? `<ul class="resume">${manquent.map(({ r, x }) => `<li>${esc(r.c.nom.split(" — ")[0])} : <b>${esc(x.el.libelle)}</b> à nager</li>`).join("")}</ul>` : ""}`;
   }
 
   function blocGrille(r) {
