@@ -57,6 +57,7 @@ const CLUB = {
     "2569399", // GEOFFROY Jade
     "3520665", // MOSTEFA SBA Islem
     "4004919", // RACHIDI Ylies
+    "3100923", // MARIANACCI Stella
   ],
 };
 
